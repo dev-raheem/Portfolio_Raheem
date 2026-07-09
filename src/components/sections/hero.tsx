@@ -2,12 +2,13 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { GraduationCap } from "lucide-react";
+import { ExternalLink, GraduationCap } from "lucide-react";
 import { education, identity } from "@/lib/universe-data";
 import { useTypingLoop } from "@/hooks/use-typing-loop";
 import { useCosmos } from "@/hooks/use-cosmos";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /**
  * HERO — birth of a universe.
@@ -122,6 +123,15 @@ export default function Hero() {
           <Button variant="ghost" onClick={() => scrollTo("contact")}>
             Contact Me
           </Button>
+          <a
+            href={identity.links.portfolio}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: "gold" }))}
+          >
+            Classic Portfolio
+            <ExternalLink size={14} aria-hidden />
+          </a>
         </motion.div>
 
         {/* education highlights right on the hero */}

@@ -175,6 +175,19 @@ export const projects: ProjectGalaxy[] = [
     hue: "#00F5FF",
   },
   {
+    id: "classic-portfolio",
+    name: "Classic Portfolio",
+    designation: "NGC-PORT · ELLIPTICAL CLASS",
+    description:
+      "A polished frontend engineer portfolio with education, skills, experience, projects, and certifications — responsive, accessible, and deployed on Vercel.",
+    stack: ["Next.js", "React", "Tailwind CSS", "TypeScript"],
+    github: "https://github.com/dev-raheem/Portfolio_Raheem",
+    live: "https://portfolio-raheem-khan.vercel.app/",
+    architecture:
+      "Multi-section single-page layout with smooth scroll navigation, animated skill badges, and project cards with live demo links. Static generation via Next.js App Router with Tailwind utility styling.",
+    hue: "#4B5FD6",
+  },
+  {
     id: "stack-game",
     name: "Stack Game",
     designation: "NGC-STACK · IRREGULAR CLASS",

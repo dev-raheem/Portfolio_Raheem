@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Mail } from "lucide-react";
+import { Globe, Mail } from "lucide-react";
 
 function GitHubSVG({ size = 16 }: { size?: number }) {
   return (
@@ -292,6 +292,7 @@ export default function SignalTerminal() {
             { icon: Mail, label: "EMAIL_RELAY", value: identity.email, href: `mailto:${identity.email}` },
             { icon: GitHubSVG, label: "CODE_ARCHIVE", value: "github.com/dev-raheem", href: identity.links.github },
             { icon: LinkedInSVG, label: "PROFESSIONAL_NET", value: "linkedin.com/in/raheemkhan458", href: identity.links.linkedin },
+            { icon: Globe, label: "PORTFOLIO_MIRROR", value: "portfolio-raheem-khan.vercel.app", href: identity.links.portfolio },
           ].map(({ icon: Icon, label, value, href }) => (
             <motion.a
               key={label}
