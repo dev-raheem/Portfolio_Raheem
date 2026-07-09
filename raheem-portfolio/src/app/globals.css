@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Base palette — THE COSMIC ENGINE */
+  --c-void: #04050d;
+  --c-nebula: #7b2fbe;
+  --c-pulsar: #00f5ff;
+  --c-starlight: #e8ebf4;
+  --c-gold: #ffd166;
+  --c-horizon: #1a0533;
+
+  /* Dynamic — driven by the ThemeEngine as the user travels deeper */
+  --c-accent: #7b2fbe;
+  --c-accent-soft: rgba(123, 47, 190, 0.18);
+  --glow-intensity: 0.5;
+  --bg-deep: #04050d;
+  --bg-tint: #1a0533;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis owns scrolling */
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--c-starlight);
+  overflow-x: hidden;
+  cursor: none;
+  transition: background-color 1.2s ease;
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  body {
+    cursor: auto;
+  }
+}
+
+::selection {
+  background: var(--c-accent);
+  color: var(--c-void);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--c-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--c-accent);
+  border-radius: 3px;
+}
+
+/* ---- Cosmic text effects ---- */
+
+.text-glow {
+  text-shadow:
+    0 0 calc(20px * var(--glow-intensity)) var(--c-accent),
+    0 0 calc(60px * var(--glow-intensity)) var(--c-accent-soft);
+}
+
+.text-gradient-cosmic {
+  background: linear-gradient(120deg, var(--c-starlight) 10%, var(--c-pulsar) 45%, var(--c-accent) 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- Panels / glass ---- */
+
+.panel-cosmic {
+  background: linear-gradient(160deg, rgba(232, 235, 244, 0.04), rgba(232, 235, 244, 0.01));
+  border: 1px solid rgba(232, 235, 244, 0.09);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 calc(40px * var(--glow-intensity)) -16px var(--c-accent),
+    inset 0 1px 0 rgba(232, 235, 244, 0.06);
+}
+
+.panel-cosmic:hover {
+  border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
+}
+
+/* Gravitational lensing ring used by project galaxy cards */
+.lens-ring {
+  background: radial-gradient(
+    circle at var(--lens-x, 50%) var(--lens-y, 50%),
+    var(--c-accent-soft) 0%,
+    transparent 42%
+  );
+}
+
+/* ---- Terminal ---- */
+
+.terminal-caret::after {
+  content: "▊";
+  margin-left: 2px;
+  color: var(--c-pulsar);
+  animation: caretBlink 1s steps(1) infinite;
+}
+
+@keyframes caretBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---- Timeline beam ---- */
+
+.beam-of-light {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--c-accent) 8%,
+    var(--c-pulsar) 50%,
+    var(--c-accent) 92%,
+    transparent
+  );
+  box-shadow: 0 0 calc(18px * var(--glow-intensity)) var(--c-accent);
+}
+
+/* ---- Reduced motion: kill all decorative animation ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
