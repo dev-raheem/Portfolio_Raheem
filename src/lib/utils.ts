@@ -10,6 +10,16 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
 
+/**
+ * Map v from [inA, inB] to [outA, outB], clamped. Used as a function transform
+ * for scroll-linked opacity: framer-motion hands array-form opacity transforms
+ * of a targeted useScroll to the browser's scroll timeline, which maps the
+ * offsets wrongly; a function transform keeps it on framer's own path.
+ */
+export const ramp =
+  (inA: number, inB: number, outA: number, outB: number) => (v: number) =>
+    lerp(outA, outB, clamp((v - inA) / (inB - inA), 0, 1));
+
 /** Linear interpolation between two hex colors, t in [0,1] */
 export function lerpColor(hexA: string, hexB: string, t: number): string {
   const a = hexToRgb(hexA);

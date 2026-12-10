@@ -2,21 +2,124 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Theme tokens (RGB triplets so Tailwind opacity modifiers work).
+ * paper = page, ink = text, card = raised surface, red = accent,
+ * on-red = text on the accent, deep / on-deep = the footer slab.
+ * Theme ids and picker swatches live in src/lib/themes.ts.
+ */
 :root {
-  /* Base palette — THE COSMIC ENGINE */
-  --c-void: #04050d;
-  --c-nebula: #7b2fbe;
-  --c-pulsar: #00f5ff;
-  --c-starlight: #e8ebf4;
-  --c-gold: #ffd166;
-  --c-horizon: #1a0533;
+  --paper: 243 241 236;
+  --ink: 13 13 13;
+  --muted: 107 104 98;
+  --card: 233 230 224;
+  --red: 255 46 31;
+  --on-red: 255 255 255;
+  --deep: 13 13 13;
+  --on-deep: 243 241 236;
+  color-scheme: light;
+}
 
-  /* Dynamic — driven by the ThemeEngine as the user travels deeper */
-  --c-accent: #7b2fbe;
-  --c-accent-soft: rgba(123, 47, 190, 0.18);
-  --glow-intensity: 0.5;
-  --bg-deep: #04050d;
-  --bg-tint: #1a0533;
+:root[data-theme="midnight"] {
+  --paper: 14 14 14;
+  --ink: 243 241 236;
+  --muted: 162 158 151;
+  --card: 28 28 28;
+  --red: 255 59 46;
+  --on-red: 255 255 255;
+  --deep: 30 30 30;
+  --on-deep: 243 241 236;
+  color-scheme: dark;
+}
+
+:root[data-theme="ocean"] {
+  --paper: 238 243 248;
+  --ink: 10 25 47;
+  --muted: 84 100 122;
+  --card: 222 231 241;
+  --red: 22 93 255;
+  --on-red: 255 255 255;
+  --deep: 10 25 47;
+  --on-deep: 238 243 248;
+  color-scheme: light;
+}
+
+:root[data-theme="forest"] {
+  --paper: 12 24 18;
+  --ink: 232 240 228;
+  --muted: 150 170 155;
+  --card: 22 40 31;
+  --red: 182 242 60;
+  --on-red: 12 24 18;
+  --deep: 22 40 31;
+  --on-deep: 232 240 228;
+  color-scheme: dark;
+}
+
+:root[data-theme="sunset"] {
+  --paper: 255 244 230;
+  --ink: 43 16 51;
+  --muted: 125 96 110;
+  --card: 250 228 206;
+  --red: 255 106 19;
+  --on-red: 255 255 255;
+  --deep: 43 16 51;
+  --on-deep: 255 244 230;
+  color-scheme: light;
+}
+
+:root[data-theme="neon"] {
+  --paper: 10 10 20;
+  --ink: 240 240 255;
+  --muted: 150 150 182;
+  --card: 24 24 42;
+  --red: 255 46 136;
+  --on-red: 255 255 255;
+  --deep: 24 24 42;
+  --on-deep: 240 240 255;
+  color-scheme: dark;
+}
+
+:root[data-theme="lavender"] {
+  --paper: 242 239 250;
+  --ink: 22 18 43;
+  --muted: 105 98 130;
+  --card: 229 224 245;
+  --red: 124 58 237;
+  --on-red: 255 255 255;
+  --deep: 22 18 43;
+  --on-deep: 242 239 250;
+  color-scheme: light;
+}
+
+:root[data-theme="gold"] {
+  --paper: 18 16 10;
+  --ink: 245 239 224;
+  --muted: 170 160 135;
+  --card: 34 31 21;
+  --red: 232 185 49;
+  --on-red: 18 16 10;
+  --deep: 34 31 21;
+  --on-deep: 245 239 224;
+  color-scheme: dark;
+}
+
+/* theme switch: the new theme grows out of the clicked swatch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-vt="reveal"]::view-transition-new(root) {
+  animation: theme-reveal 0.8s cubic-bezier(0.7, 0, 0.2, 1);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x) var(--vt-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x) var(--vt-y));
+  }
 }
 
 * {
@@ -24,7 +127,12 @@
 }
 
 html {
-  scroll-behavior: auto; /* Lenis owns scrolling */
+  scroll-behavior: auto; /* Lenis owns smooth scrolling */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 html.lenis,
@@ -36,113 +144,57 @@ html.lenis body {
   scroll-behavior: auto !important;
 }
 
-body {
-  background-color: var(--bg-deep);
-  color: var(--c-starlight);
-  overflow-x: hidden;
-  cursor: none;
-  transition: background-color 1.2s ease;
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
-@media (pointer: coarse), (prefers-reduced-motion: reduce) {
-  body {
-    cursor: auto;
-  }
+body {
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  overflow-x: clip;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
 }
 
 ::selection {
-  background: var(--c-accent);
-  color: var(--c-void);
+  background: rgb(var(--red));
+  color: rgb(var(--on-red));
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--c-void);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--c-accent);
-  border-radius: 3px;
+:focus-visible {
+  outline: 2px solid rgb(var(--red));
+  outline-offset: 3px;
 }
 
-/* ---- Cosmic text effects ---- */
-
-.text-glow {
-  text-shadow:
-    0 0 calc(20px * var(--glow-intensity)) var(--c-accent),
-    0 0 calc(60px * var(--glow-intensity)) var(--c-accent-soft);
-}
-
-.text-gradient-cosmic {
-  background: linear-gradient(120deg, var(--c-starlight) 10%, var(--c-pulsar) 45%, var(--c-accent) 80%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* ---- Panels / glass ---- */
-
-.panel-cosmic {
-  background: linear-gradient(160deg, rgba(232, 235, 244, 0.04), rgba(232, 235, 244, 0.01));
-  border: 1px solid rgba(232, 235, 244, 0.09);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow:
-    0 0 calc(40px * var(--glow-intensity)) -16px var(--c-accent),
-    inset 0 1px 0 rgba(232, 235, 244, 0.06);
-}
-
-.panel-cosmic:hover {
-  border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
-}
-
-/* Gravitational lensing ring used by project galaxy cards */
-.lens-ring {
-  background: radial-gradient(
-    circle at var(--lens-x, 50%) var(--lens-y, 50%),
-    var(--c-accent-soft) 0%,
-    transparent 42%
-  );
-}
-
-/* ---- Terminal ---- */
-
-.terminal-caret::after {
-  content: "▊";
-  margin-left: 2px;
-  color: var(--c-pulsar);
-  animation: caretBlink 1s steps(1) infinite;
-}
-
-@keyframes caretBlink {
-  50% {
-    opacity: 0;
+@layer utilities {
+  /* hollow letters: transparent fill, ink stroke */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(var(--ink));
+  }
+  .text-outline-paper {
+    color: rgb(var(--paper));
+    -webkit-text-stroke: 1.5px rgb(var(--ink));
+  }
+  /* hollow letters on an ink background */
+  .text-outline-inverse {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(var(--paper));
+  }
+  .pause-on-hover:hover .animate-marquee {
+    animation-play-state: paused;
   }
 }
 
-/* ---- Timeline beam ---- */
-
-.beam-of-light {
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    var(--c-accent) 8%,
-    var(--c-pulsar) 50%,
-    var(--c-accent) 92%,
-    transparent
-  );
-  box-shadow: 0 0 calc(18px * var(--glow-intensity)) var(--c-accent);
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-10deg); }
 }
 
-/* ---- Reduced motion: kill all decorative animation ---- */
-
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .animate-marquee {
+    animation: none;
   }
 }
