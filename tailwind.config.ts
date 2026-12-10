@@ -1,43 +1,37 @@
 import type { Config } from "tailwindcss";
 
+/** Colors are RGB triplets in CSS variables so `bg-ink/10` style opacity works in both themes. */
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
-  darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        void: "var(--c-void)",
-        nebula: "var(--c-nebula)",
-        pulsar: "var(--c-pulsar)",
-        starlight: "var(--c-starlight)",
-        "cosmic-gold": "var(--c-gold)",
-        horizon: "var(--c-horizon)",
-        accent: "var(--c-accent)",
+        paper: token("paper"),
+        ink: token("ink"),
+        muted: token("muted"),
+        card: token("card"),
+        red: token("red"),
+        "on-red": token("on-red"),
+        deep: token("deep"),
+        "on-deep": token("on-deep"),
+      },
+      borderColor: {
+        line: "rgb(var(--ink) / 0.12)",
       },
       fontFamily: {
-        display: ["var(--font-orbitron)", "sans-serif"],
-        body: ["var(--font-inter)", "sans-serif"],
-        mono: ["var(--font-jetbrains)", "monospace"],
-      },
-      animation: {
-        "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "spin-slow": "spin 24s linear infinite",
-        flicker: "flicker 3s linear infinite",
-        "orbit-ring": "orbitRing 18s linear infinite",
+        display: ["var(--font-anton)", "Impact", "sans-serif"],
+        sans: ["var(--font-grotesk)", "system-ui", "sans-serif"],
       },
       keyframes: {
-        flicker: {
-          "0%, 100%": { opacity: "1" },
-          "92%": { opacity: "1" },
-          "93%": { opacity: "0.4" },
-          "94%": { opacity: "1" },
-          "97%": { opacity: "0.7" },
-          "98%": { opacity: "1" },
+        marquee: {
+          from: { transform: "translate3d(0,0,0)" },
+          to: { transform: "translate3d(-50%,0,0)" },
         },
-        orbitRing: {
-          from: { transform: "rotate(0deg)" },
-          to: { transform: "rotate(360deg)" },
-        },
+      },
+      animation: {
+        marquee: "marquee var(--marquee-duration, 30s) linear infinite",
       },
     },
   },

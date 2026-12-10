@@ -7,3 +7,8 @@ out
 next-env.d.ts
 .vercel
 __MACOSX
+
+# Cloudflare (OpenNext / wrangler)
+.open-next
+.wrangler
+.dev.vars*

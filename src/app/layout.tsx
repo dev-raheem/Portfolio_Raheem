@@ -1,48 +1,52 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Orbitron } from "next/font/google";
+import { Anton, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { themeScript } from "@/lib/themes";
 
-const orbitron = Orbitron({
+const anton = Anton({
   subsets: ["latin"],
-  variable: "--font-orbitron",
+  weight: "400",
+  variable: "--font-anton",
   display: "swap",
 });
 
-const inter = Inter({
+const grotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
+  variable: "--font-grotesk",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Raheem Khan — Frontend Engineer · Universe of Code",
+  title: "Raheem Khan — Full Stack Web Developer | React, Next.js, FastAPI",
   description:
-    "The cosmic engine of Raheem Khan: a frontend engineer from Jaunpur, India, building MERN-stack universes with React, Next.js, and an obsession for motion and performance.",
+    "Raheem Khan is a full stack web developer with 2.5+ years of experience, now at Terra Rex Energy in Noida. React, Next.js, TypeScript, FastAPI and MySQL apps, Zoho CRM automation, and client websites in production.",
   keywords: [
     "Raheem Khan",
-    "Frontend Engineer",
+    "Full Stack Web Developer",
     "React Developer",
-    "MERN Stack",
+    "FastAPI",
+    "Zoho CRM",
     "Next.js",
-    "Portfolio",
+    "MERN Stack",
+    "Jaunpur",
+    "F&R Studios",
   ],
   openGraph: {
-    title: "Raheem Khan — Frontend Engineer · Universe of Code",
+    title: "Raheem Khan — Full Stack Web Developer",
     description:
-      "A living universe simulation. Explore the cosmic engine of a frontend engineer.",
+      "Fast, secure, business-ready web apps with React, Next.js and FastAPI, shipped for real businesses.",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#04050D",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F3F1EC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0E0E" },
+  ],
 };
+
+
 
 export default function RootLayout({
   children,
@@ -50,9 +54,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${orbitron.variable} ${inter.variable} ${jetbrains.variable} dark`}
+      className={`${anton.variable} ${grotesk.variable}`}
+      suppressHydrationWarning
     >
-      <body className="font-body antialiased" suppressHydrationWarning>{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="font-sans antialiased" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

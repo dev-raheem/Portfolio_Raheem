@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Worker for the portfolio, built by OpenNext (see open-next.config.ts).
+  // Live at https://raheem-khan.raheemkhan458.workers.dev until a custom domain is added.
+  // Deploy: npm run cf:deploy
+  "name": "raheem-khan",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Resizes images for next/image (Cloudflare Images); without it the original file is served.
+  "images": {
+    "binding": "IMAGES"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
