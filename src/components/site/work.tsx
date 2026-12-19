@@ -47,7 +47,7 @@ function useMediaQuery(q: string) {
 const host = (url?: string) => (url ? new URL(url).hostname.replace(/^www\./, "") : "");
 
 /** Typographic cover for projects without a screenshot. */
-export function Cover({ project, className }: { project: Project; className?: string }) {
+function Cover({ project, className }: { project: Project; className?: string }) {
   return (
     <div
       className={cn("relative flex flex-col justify-between overflow-hidden p-5 text-white", className)}
@@ -62,7 +62,7 @@ export function Cover({ project, className }: { project: Project; className?: st
   );
 }
 
-export function LiveBadge({ className }: { className?: string }) {
+function LiveBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
@@ -430,8 +430,8 @@ function ProjectDialog({ project, onClose }: { project: Project; onClose: () => 
   );
 }
 
-/** Shared open/close state, so the GitHub section can open the same dialog. */
-export function useProjectDialog() {
+/** Open/close state for the project dialog, portalled to <body>. */
+function useProjectDialog() {
   const [open, setOpen] = useState<Project | null>(null);
   const close = useCallback(() => setOpen(null), []);
   const [mounted, setMounted] = useState(false);

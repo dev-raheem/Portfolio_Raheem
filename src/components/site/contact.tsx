@@ -4,16 +4,18 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
+  Check,
   FileDown,
   Github,
   Linkedin,
+  Loader2,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
   Send,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { identity } from "@/lib/content";
 import { container, SectionLabel } from "./ui";
 
@@ -33,20 +35,63 @@ const field =
   "w-full rounded-2xl border border-ink/15 bg-paper px-4 py-3.5 text-base outline-none transition-colors placeholder:text-muted/60 focus:border-red";
 const labelCls = "mb-2 block text-[12px] font-bold uppercase tracking-[0.18em]";
 
+type Status = "idle" | "sending" | "sent" | "fallback" | "invalid" | "limited";
+
+const STATUS_TEXT: Record<Status, string> = {
+  idle: "Your message goes straight to my inbox.",
+  sending: "Sending…",
+  sent: "Thanks! Your message is in my inbox. I'll get back to you soon.",
+  fallback: `Couldn't send it from here, so your email app is opening with the message ready. If it doesn't, write to ${identity.email}.`,
+  invalid: "Please check your name, email and message, then try again.",
+  limited: "That's a lot of messages in a short time. Please try again later, or message me on WhatsApp.",
+};
+
 export default function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
-  const [sent, setSent] = useState(false);
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const empty = { name: "", email: "", phone: "", message: "" };
+  const [form, setForm] = useState(empty);
+  const [company, setCompany] = useState(""); // honeypot: people never see this field
+  const [status, setStatus] = useState<Status>("idle");
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
+    if (status !== "idle" && status !== "sending") setStatus("idle");
+  };
 
   const body = () =>
     `${form.message}\n\n— ${form.name}\n${form.email}${form.phone ? `\n${form.phone}` : ""}`;
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  /** The old way, kept as a fallback: open the visitor's email app with everything filled in. */
+  const openMailApp = () => {
     const subject = encodeURIComponent(`Project enquiry from ${form.name}`);
     window.location.href = `mailto:${identity.email}?subject=${subject}&body=${encodeURIComponent(body())}`;
-    setSent(true);
+  };
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (status === "sending") return;
+    setStatus("sending");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, company, elapsed: Date.now() - openedAt.current }),
+      });
+      if (res.ok) {
+        setStatus("sent");
+        setForm(empty);
+        return;
+      }
+      if (res.status === 400) return setStatus("invalid");
+      if (res.status === 429) return setStatus("limited");
+      setStatus("fallback");
+      openMailApp();
+    } catch {
+      setStatus("fallback");
+      openMailApp();
+    }
   };
 
   const whatsappHref = `${identity.whatsapp}?text=${encodeURIComponent(
@@ -110,7 +155,11 @@ export default function Contact() {
             })}
           </ul>
 
-          <form onSubmit={onSubmit} className="rounded-3xl border border-line bg-card p-6 md:p-9">
+          <form onSubmit={onSubmit} className="relative rounded-3xl border border-line bg-card p-6 md:p-9">
+            <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <label htmlFor="c-company">Company</label>
+              <input id="c-company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
+            </div>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="c-name" className={labelCls}>
@@ -160,10 +209,23 @@ export default function Contact() {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button
                 type="submit"
-                className="group inline-flex items-center gap-2 rounded-full bg-red px-6 py-3.5 font-medium text-on-red transition-transform hover:scale-[1.03] active:scale-95"
+                disabled={status === "sending"}
+                className="group inline-flex items-center gap-2 rounded-full bg-red px-6 py-3.5 font-medium text-on-red transition-transform hover:scale-[1.03] active:scale-95 disabled:cursor-wait disabled:opacity-80 disabled:hover:scale-100"
               >
-                Send message
-                <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+                {status === "sending" ? (
+                  <>
+                    Sending <Loader2 size={17} className="animate-spin" aria-hidden />
+                  </>
+                ) : status === "sent" ? (
+                  <>
+                    Sent <Check size={17} aria-hidden />
+                  </>
+                ) : (
+                  <>
+                    Send message
+                    <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
+                  </>
+                )}
               </button>
               <a
                 href={whatsappHref}
@@ -174,10 +236,16 @@ export default function Contact() {
                 <MessageCircle size={17} aria-hidden /> Send on WhatsApp
               </a>
             </div>
-            <p className="mt-4 text-sm text-muted" aria-live="polite">
-              {sent
-                ? `Your email app should now be open with the message ready. If it isn't, write to ${identity.email}.`
-                : "Send message opens your email app with everything filled in."}
+            <p
+              className={`mt-4 flex items-start gap-2 text-sm ${status === "sent" ? "font-medium text-ink" : status === "invalid" || status === "limited" ? "text-red" : "text-muted"}`}
+              aria-live="polite"
+            >
+              {status === "sent" && (
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red text-on-red">
+                  <Check size={11} strokeWidth={3} aria-hidden />
+                </span>
+              )}
+              {STATUS_TEXT[status]}
             </p>
           </form>
         </div>

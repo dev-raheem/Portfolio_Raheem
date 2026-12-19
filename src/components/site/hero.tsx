@@ -86,8 +86,6 @@ export default function Hero() {
   const reduced = usePrefersReducedMotion();
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  const nameColor = useTransform(p, [0, 0.45], ["rgb(var(--ink) / 1)", "rgb(var(--ink) / 0.32)"]);
-  const nameY = useTransform(p, [0, 1], ["0vh", "-8vh"]);
   const tapeRedY = useTransform(p, [0, 1], ["0vh", "5vh"]);
   const tapeInkY = useTransform(p, [0, 1], ["0vh", "6vh"]);
   const cueOpacity = useTransform(p, ramp(0, 0.15, 1, 0));
@@ -100,23 +98,6 @@ export default function Hero() {
       className={cn("relative", reduced ? "h-[100svh]" : "h-[170vh]")}
     >
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* giant name, behind everything */}
-        <motion.div
-          aria-hidden
-          style={reduced ? undefined : { y: nameY }}
-          className="pointer-events-none absolute inset-x-0 top-[68px] bottom-0 select-none font-display uppercase leading-[0.8] md:top-[76px]"
-        >
-          <motion.span
-            style={reduced ? undefined : { color: nameColor }}
-            className="absolute left-1/2 top-[3%] -translate-x-1/2 text-[26vw] tracking-tight md:text-[23vw] lg:text-[length:min(20vw,40vh)]"
-          >
-            {identity.first}
-          </motion.span>
-          <span className="text-outline absolute bottom-[-2%] right-[2%] text-[26vw] tracking-tight opacity-60 md:text-[23vw] lg:text-[length:min(20vw,40vh)]">
-            {identity.last}
-          </span>
-        </motion.div>
-
         {/* 3D portrait: follows the mouse, turns with scroll, spins on click */}
         <Portrait3D progress={p} ready={ready} reduced={reduced} />
 

@@ -9,7 +9,6 @@ import SiteShell from "@/components/site/site-shell";
 import Skills from "@/components/site/skills";
 import Stats from "@/components/site/stats";
 import Work from "@/components/site/work";
-import GitHubSection from "@/components/site/github";
 
 export default function Home() {
   return (
@@ -22,7 +21,6 @@ export default function Home() {
         <Skills />
         <Experience />
         <Work />
-        <GitHubSection />
         <Available />
         <Contact />
       </main>

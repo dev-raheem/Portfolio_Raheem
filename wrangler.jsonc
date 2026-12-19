@@ -17,5 +17,14 @@
   },
   "observability": {
     "enabled": true
+  },
+  // Contact form email (Resend, see src/app/api/contact/route.ts). The API key is a secret, never in this file:
+  //   npx wrangler secret put RESEND_API_KEY
+  "vars": {
+    // Where new enquiries are delivered.
+    "CONTACT_TO_EMAIL": "raheemkhan458@gmail.com",
+    // Resend's test sender only delivers to the email the Resend account was created with, so that
+    // account must be raheemkhan458@gmail.com. Once a domain is verified in Resend, use an address on it.
+    "CONTACT_FROM_EMAIL": "Raheem Khan Portfolio <onboarding@resend.dev>"
   }
 }
