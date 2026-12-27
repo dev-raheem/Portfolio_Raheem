@@ -83,6 +83,16 @@ export function profileJsonLd() {
         knowsLanguage: ["English", "Hindi"],
         sameAs,
       },
+      // the live websites he built
+      ...projects
+        .filter((p) => p.kind === "live" && p.live && !p.liveDown)
+        .map((p) => ({
+          "@type": "WebSite",
+          name: p.name,
+          url: p.live,
+          description: p.description,
+          creator: { "@id": id("person") },
+        })),
       {
         "@type": "Organization",
         "@id": id("fr-studios"),

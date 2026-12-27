@@ -407,7 +407,7 @@ export const projects: Project[] = [
       "Category shop, bestsellers, three collections, a first-birthday offer and outlet pages with maps",
     ],
     stack: ["TypeScript", "Next.js 16", "React", "Tailwind CSS", "Cloudflare Workers"],
-    live: "https://mba-cake-wale.raheemkhan458.workers.dev/",
+    live: "https://mbacakewale.com/",
     github: "https://github.com/dev-raheem/mba-cake-wale",
     image: "/work/mba-cake-wale.jpg",
     preview: "/work/mba-cake-wale-full.jpg",
