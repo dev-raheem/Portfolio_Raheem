@@ -6,8 +6,6 @@ import {
   ArrowUpRight,
   Check,
   FileDown,
-  Github,
-  Linkedin,
   Loader2,
   Mail,
   MapPin,
@@ -17,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { identity } from "@/lib/content";
+import { SocialGrid } from "./socials";
 import { container, SectionLabel } from "./ui";
 
 const MAX = 1500;
@@ -25,8 +24,6 @@ const channels = [
   { icon: Mail, label: "Email", value: identity.email, href: `mailto:${identity.email}` },
   { icon: Phone, label: "Phone", value: identity.phone, href: identity.phoneHref },
   { icon: MessageCircle, label: "WhatsApp", value: "Chat on WhatsApp", href: identity.whatsapp },
-  { icon: Linkedin, label: "LinkedIn", value: "raheemkhan458", href: identity.links.linkedin },
-  { icon: Github, label: "GitHub", value: "dev-raheem", href: identity.links.github },
   { icon: FileDown, label: "Resume", value: "Download PDF", href: identity.resume, download: true },
   { icon: MapPin, label: "Based in", value: identity.locationLong },
 ];
@@ -115,45 +112,48 @@ export default function Contact() {
         </motion.h2>
 
         <div className="mt-14 grid grid-cols-1 gap-12 lg:mt-20 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-          <ul className="border-t border-line">
-            {channels.map(({ icon: Icon, label, value, href, download }) => {
-              const inner = (
-                <>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-paper transition-colors group-hover:bg-red">
-                    <Icon size={18} aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-muted">{label}</span>
-                    <span className="block truncate text-lg font-medium md:text-xl">{value}</span>
-                  </span>
-                  {href && (
-                    <ArrowUpRight
-                      size={20}
-                      className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-red"
-                      aria-hidden
-                    />
-                  )}
-                </>
-              );
-              return (
-                <li key={label} className="border-b border-line">
-                  {href ? (
-                    <a
-                      href={href}
-                      download={download || undefined}
-                      target={href.startsWith("http") ? "_blank" : undefined}
-                      rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                      className="group flex items-center gap-4 py-4"
-                    >
-                      {inner}
-                    </a>
-                  ) : (
-                    <div className="flex items-center gap-4 py-4">{inner}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <div>
+            <ul className="border-t border-line">
+              {channels.map(({ icon: Icon, label, value, href, download }) => {
+                const inner = (
+                  <>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-paper transition-colors group-hover:bg-red">
+                      <Icon size={18} aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-muted">{label}</span>
+                      <span className="block truncate text-lg font-medium md:text-xl">{value}</span>
+                    </span>
+                    {href && (
+                      <ArrowUpRight
+                        size={20}
+                        className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-red"
+                        aria-hidden
+                      />
+                    )}
+                  </>
+                );
+                return (
+                  <li key={label} className="border-b border-line">
+                    {href ? (
+                      <a
+                        href={href}
+                        download={download || undefined}
+                        target={href.startsWith("http") ? "_blank" : undefined}
+                        rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                        className="group flex items-center gap-4 py-4"
+                      >
+                        {inner}
+                      </a>
+                    ) : (
+                      <div className="flex items-center gap-4 py-4">{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <SocialGrid className="mt-10" />
+          </div>
 
           <form onSubmit={onSubmit} className="relative rounded-3xl border border-line bg-card p-6 md:p-9">
             <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">

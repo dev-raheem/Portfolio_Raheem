@@ -117,10 +117,6 @@ export default function Hero() {
           y={reduced ? undefined : tapeInkY}
         />
 
-        <h1 className="sr-only">
-          {identity.name} — {identity.role}
-        </h1>
-
         {/* role + location */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -129,17 +125,17 @@ export default function Hero() {
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-paper via-paper/80 to-transparent pb-6 pt-16 md:pb-10"
         >
           <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 sm:flex-row sm:items-end sm:justify-between md:px-14">
-            <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-red">
+            <h1>
+              <span className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-red">
                 <span className="h-2 w-2 rounded-full bg-red" aria-hidden />
                 {identity.headline}
-              </p>
-              <p className="whitespace-nowrap font-display text-[11vw] uppercase leading-[0.9] sm:text-[40px] md:text-[48px] lg:text-[56px]">
+              </span>
+              <span className="block whitespace-nowrap font-display text-[11vw] uppercase leading-[0.9] sm:text-[40px] md:text-[48px] lg:text-[56px]">
                 Full Stack
                 <br />
                 Web Developer
-              </p>
-            </div>
+              </span>
+            </h1>
             <div className="sm:text-right">
               <p className="whitespace-nowrap font-display text-[11vw] uppercase leading-[0.9] sm:text-[40px] md:text-[48px] lg:text-[56px]">
                 I&apos;m a <RotatingRole />

@@ -19,9 +19,22 @@ export const identity = {
   resume: "/resume/Raheem-Khan-Resume.pdf",
   links: {
     github: "https://github.com/dev-raheem",
-    linkedin: "https://linkedin.com/in/raheemkhan458",
+    linkedin: "https://www.linkedin.com/in/raheemkhan458",
     studio: "https://fr-studios.raheemkhan458.workers.dev/",
   },
+  /**
+   * Social profiles. Each one shows in Contact and is listed as "sameAs" in the structured data,
+   * which is how Google learns these accounts belong to the same Raheem Khan as this site.
+   * Leave a value empty to hide it.
+   */
+  socials: {
+    instagram: "https://www.instagram.com/raheemkhan04/",
+    x: "https://x.com/Raheemkhan3995",
+    facebook: "https://www.facebook.com/profile.php?id=100004229325059",
+    youtube: "https://www.youtube.com/@raheemkhantech458",
+  },
+  /** X (Twitter) handle for link cards */
+  xHandle: "@Raheemkhan3995",
   /** rotating word in the hero: "I'm a ___" */
   roles: ["BUILDER", "DESIGNER", "SHIPPER", "DEBUGGER"],
   /** red tape across the hero */

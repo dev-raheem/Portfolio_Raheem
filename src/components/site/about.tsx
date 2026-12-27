@@ -1,13 +1,14 @@
 "use client";
 
 import { motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { ExternalLink, Github, Linkedin, UserRound } from "lucide-react";
+import { ExternalLink, UserRound } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { about, identity } from "@/lib/content";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { ramp } from "@/lib/utils";
 import { HireButton, ResumeButton } from "./header";
+import { SocialIcons } from "./socials";
 import { container, SectionLabel } from "./ui";
 
 /** Split "a [b c] d" into words, marking the bracketed ones as highlighted. */
@@ -176,16 +177,11 @@ export default function About() {
             <div className="mt-12 flex flex-wrap gap-3">
               <HireButton />
               <ResumeButton label="Download resume" />
-              <a href={identity.links.github} target="_blank" rel="noopener noreferrer" className={pillLink}>
-                <Github size={17} aria-hidden /> GitHub
-              </a>
-              <a href={identity.links.linkedin} target="_blank" rel="noopener noreferrer" className={pillLink}>
-                <Linkedin size={17} aria-hidden /> LinkedIn
-              </a>
               <a href={identity.links.studio} target="_blank" rel="noopener noreferrer" className={pillLink}>
                 <ExternalLink size={17} aria-hidden /> F&amp;R Studios
               </a>
             </div>
+            <SocialIcons className="mt-5" />
           </div>
         </div>
       </div>

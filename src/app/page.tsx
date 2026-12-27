@@ -9,10 +9,12 @@ import SiteShell from "@/components/site/site-shell";
 import Skills from "@/components/site/skills";
 import Stats from "@/components/site/stats";
 import Work from "@/components/site/work";
+import { jsonLdScript, profileJsonLd } from "@/lib/seo";
 
 export default function Home() {
   return (
     <SiteShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(profileJsonLd()) }} />
       <Header />
       <main>
         <Hero />

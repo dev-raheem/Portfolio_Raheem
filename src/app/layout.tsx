@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { identity } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import { themeScript } from "@/lib/themes";
 
@@ -20,11 +21,24 @@ const grotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
-  title: "Raheem Khan — Full Stack Web Developer | React, Next.js, FastAPI",
+  title: "Raheem Khan — Full Stack Web Developer in Noida, India",
   description:
-    "Raheem Khan is a full stack web developer with 2.5+ years of experience, now at Terra Rex Energy in Noida. React, Next.js, TypeScript, FastAPI and MySQL apps, Zoho CRM automation, and client websites in production.",
+    "Raheem Khan is a full stack web developer in Noida, India, with 2.5+ years building React, Next.js, TypeScript and FastAPI apps. See his projects, resume and contact.",
+  applicationName: "Raheem Khan",
+  authors: [{ name: "Raheem Khan", url: SITE_URL }],
+  creator: "Raheem Khan",
+  publisher: "Raheem Khan",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
   keywords: [
     "Raheem Khan",
+    "RAHEEMKHAN",
+    "Raheem Khan developer",
+    "Raheem Khan Noida",
+    "Raheem Khan portfolio",
     "Full Stack Web Developer",
     "React Developer",
     "FastAPI",
@@ -38,9 +52,19 @@ export const metadata: Metadata = {
     title: "Raheem Khan — Full Stack Web Developer",
     description:
       "Fast, secure, business-ready web apps with React, Next.js and FastAPI, shipped for real businesses.",
-    type: "website",
+    type: "profile",
+    firstName: "Raheem",
+    lastName: "Khan",
     url: "/",
     siteName: "Raheem Khan",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Raheem Khan — Full Stack Web Developer",
+    description: "Fast, secure, business-ready web apps with React, Next.js and FastAPI, shipped for real businesses.",
+    creator: identity.xHandle,
+    site: identity.xHandle,
   },
 };
 
@@ -56,7 +80,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${anton.variable} ${grotesk.variable}`}
       suppressHydrationWarning
     >

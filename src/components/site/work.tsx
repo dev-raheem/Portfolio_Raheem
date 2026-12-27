@@ -149,9 +149,9 @@ function FlyCard({
       onClick={onOpen}
       style={{ transform, opacity, pointerEvents: events }}
       className="group absolute left-1/2 top-1/2 w-[380px] overflow-hidden rounded-xl border border-ink/10 text-left shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)] transition-[box-shadow] hover:shadow-[0_40px_80px_-20px_rgb(var(--red)/0.45)]"
-      aria-label={`${project.name} — open details`}
     >
       <CardFace project={project} />
+      <span className="sr-only"> — open details</span>
     </motion.button>
   );
 }
@@ -228,9 +228,9 @@ function Grid({ list, onOpen }: ViewProps) {
             type="button"
             onClick={() => onOpen(p)}
             className="group overflow-hidden rounded-xl border border-line text-left shadow-[0_20px_40px_-20px_rgba(0,0,0,0.35)]"
-            aria-label={`${p.name} — open details`}
           >
             <CardFace project={p} />
+            <span className="sr-only"> — open details</span>
           </button>
         ))}
       </div>
