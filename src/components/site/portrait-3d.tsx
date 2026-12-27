@@ -24,6 +24,11 @@ const DEPTH = "/hero/portrait-depth.webp";
 const ASPECT = 724 / 1013;
 const FACE_X = 0.521; // face centre, as a fraction of the cropped width
 
+/* Camera-style focus, in texels of the photo (it is shown at roughly one screen pixel per texel). */
+const DOF = 10; // extra blur from just under the chin down to the bottom: the face stays sharp
+const FOCUS_PULL = 16; // blur the photo starts with, pulled into focus once the loader is gone
+const SCROLL_BLUR = 9; // blur added by the end of the hero scroll, as if focus moved past him
+
 const VERT = `
 attribute vec2 p;
 varying vec2 uv;
@@ -39,6 +44,21 @@ uniform sampler2D u_color;
 uniform sampler2D u_depth;
 uniform vec2 u_off;     // look direction, -1..1
 uniform vec2 u_px;      // one texel
+uniform float u_blur;   // blur radius over the whole photo, in texels
+uniform float u_dof;    // extra blur radius towards the bottom, in texels
+
+// Bokeh-style blur: 16 taps on a golden-angle spiral. The texture is premultiplied, so averaging is exact.
+vec4 blurred(vec2 st, float r) {
+  if (r < 0.35) return texture2D(u_color, st);
+  vec4 acc = vec4(0.0);
+  for (int i = 0; i < 16; i++) {
+    float fi = float(i);
+    float rad = sqrt((fi + 0.5) / 16.0) * r;
+    float a = fi * 2.39996;
+    acc += texture2D(u_color, st + vec2(cos(a), sin(a)) * rad * u_px);
+  }
+  return acc / 16.0;
+}
 
 void main() {
   vec2 q = uv;
@@ -50,7 +70,9 @@ void main() {
   o = u_off * (d1 - 0.42) * 0.05;
   vec2 st = q - o;
 
-  vec4 c = texture2D(u_color, st);
+  // depth of field: sharp face, softer and softer from under the chin to the bottom
+  float dof = u_dof * smoothstep(0.42, 0.95, st.y); // the chin sits at ~0.43
+  vec4 c = blurred(st, u_blur + dof);
 
   // grade: a touch more saturation and contrast
   vec3 rgb = c.rgb / max(c.a, 0.001);
@@ -123,8 +145,10 @@ async function createRenderer(canvas: HTMLCanvasElement) {
   upload(depth, 1, "u_depth");
   gl.uniform2f(gl.getUniformLocation(prog, "u_px"), 1 / color.width, 1 / color.height);
   const uOff = gl.getUniformLocation(prog, "u_off");
+  const uBlur = gl.getUniformLocation(prog, "u_blur");
+  gl.uniform1f(gl.getUniformLocation(prog, "u_dof"), DOF);
 
-  return (f: Frame) => {
+  return (f: Frame, blur: number) => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(canvas.clientWidth * dpr);
     const h = Math.round(canvas.clientHeight * dpr);
@@ -136,6 +160,7 @@ async function createRenderer(canvas: HTMLCanvasElement) {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(uOff, f.x, f.y);
+    gl.uniform1f(uBlur, blur);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 }
@@ -145,6 +170,8 @@ type Burst = { id: number; x: number; y: number };
 /**
  * The hero portrait: WebGL depth parallax + CSS 3D tilt that follow the
  * pointer, sway on their own on touch screens, and turn a little with scroll.
+ * Camera-style focus: the face is sharp and the suit softens below it, the photo
+ * is pulled into focus after the loader and blurs a little as you scroll away.
  * On click the photo spins with a star burst. Reduced motion
  * gets the still photo.
  */
@@ -166,6 +193,7 @@ export default function Portrait3D({
   const tiltY = useMotionValue(0);
   const spin = useMotionValue(0);
   const pop = useMotionValue(1);
+  const focus = useMotionValue(reduced ? 0 : FOCUS_PULL);
   const scrollScale = useTransform(progress, (v) => 1 + Math.min(1, v) * 0.1);
   const scale = useTransform([scrollScale, pop], ([a, b]: number[]) => a * b);
 
@@ -175,7 +203,7 @@ export default function Portrait3D({
     const box = boxRef.current;
     if (!canvas || !box) return;
 
-    let draw: ((f: Frame) => void) | null = null;
+    let draw: ((f: Frame, blur: number) => void) | null = null;
     let raf = 0;
     let visible = true;
     let alive = true;
@@ -209,7 +237,7 @@ export default function Portrait3D({
       const sx = Math.min(1, progress.get()) * 0.9;
       cur.x += (tx + sx - cur.x) * 0.07;
       cur.y += (ty - cur.y) * 0.07;
-      draw?.(cur);
+      draw?.(cur, focus.get() + Math.min(1, progress.get()) * SCROLL_BLUR);
       tiltY.set(cur.x * 9);
       tiltX.set(-cur.y * 6);
 
@@ -220,7 +248,7 @@ export default function Portrait3D({
       .then((d) => {
         if (!alive || !d) return;
         draw = d;
-        d({ x: 0, y: 0 });
+        d({ x: 0, y: 0 }, focus.get());
         setGlReady(true);
       })
       .catch(() => {
@@ -234,7 +262,15 @@ export default function Portrait3D({
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
     };
-  }, [reduced, progress, tiltX, tiltY]);
+  }, [reduced, progress, tiltX, tiltY, focus]);
+
+  // once the loader is gone, pull the photo into focus like a camera
+  useEffect(() => {
+    if (!ready || reduced) return;
+    // slow enough to still be settling after the loader panel has slid away
+    const a = animate(focus, 0, { duration: 2.4, delay: 0.35, ease: [0.33, 1, 0.68, 1] });
+    return () => a.stop();
+  }, [ready, reduced, focus]);
 
   const spinIt = (e: React.MouseEvent) => {
     if (reduced) return;

@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Cloudflare Worker for the portfolio, built by OpenNext (see open-next.config.ts).
-  // Live at https://raheem-khan.raheemkhan458.workers.dev until a custom domain is added.
+  // Live at https://raheemkhan.com (the workers.dev address redirects there).
   // Deploy: npm run cf:deploy
   "name": "raheem-khan",
   "main": ".open-next/worker.js",
@@ -17,5 +17,22 @@
   },
   "observability": {
     "enabled": true
+  },
+  // Custom domains (the raheemkhan.com zone must be active in this Cloudflare account).
+  // HTTPS certificates are issued automatically. www redirects to the bare domain (next.config.mjs).
+  // Keep the old workers.dev address alive (it redirects to raheemkhan.com, see next.config.mjs).
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "raheemkhan.com", "custom_domain": true },
+    { "pattern": "www.raheemkhan.com", "custom_domain": true }
+  ],
+  // Contact form email (Resend, see src/app/api/contact/route.ts). The API key is a secret, never in this file:
+  //   npx wrangler secret put RESEND_API_KEY
+  "vars": {
+    // Where new enquiries are delivered.
+    "CONTACT_TO_EMAIL": "raheemkhan458@gmail.com",
+    // Resend's test sender only delivers to the email the Resend account was created with, so that
+    // account must be raheemkhan458@gmail.com. Once a domain is verified in Resend, use an address on it.
+    "CONTACT_FROM_EMAIL": "Raheem Khan Portfolio <onboarding@resend.dev>"
   }
 }

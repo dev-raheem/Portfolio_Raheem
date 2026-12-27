@@ -47,7 +47,7 @@ function useMediaQuery(q: string) {
 const host = (url?: string) => (url ? new URL(url).hostname.replace(/^www\./, "") : "");
 
 /** Typographic cover for projects without a screenshot. */
-export function Cover({ project, className }: { project: Project; className?: string }) {
+function Cover({ project, className }: { project: Project; className?: string }) {
   return (
     <div
       className={cn("relative flex flex-col justify-between overflow-hidden p-5 text-white", className)}
@@ -62,7 +62,7 @@ export function Cover({ project, className }: { project: Project; className?: st
   );
 }
 
-export function LiveBadge({ className }: { className?: string }) {
+function LiveBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
@@ -149,9 +149,9 @@ function FlyCard({
       onClick={onOpen}
       style={{ transform, opacity, pointerEvents: events }}
       className="group absolute left-1/2 top-1/2 w-[380px] overflow-hidden rounded-xl border border-ink/10 text-left shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)] transition-[box-shadow] hover:shadow-[0_40px_80px_-20px_rgb(var(--red)/0.45)]"
-      aria-label={`${project.name} — open details`}
     >
       <CardFace project={project} />
+      <span className="sr-only"> — open details</span>
     </motion.button>
   );
 }
@@ -228,9 +228,9 @@ function Grid({ list, onOpen }: ViewProps) {
             type="button"
             onClick={() => onOpen(p)}
             className="group overflow-hidden rounded-xl border border-line text-left shadow-[0_20px_40px_-20px_rgba(0,0,0,0.35)]"
-            aria-label={`${p.name} — open details`}
           >
             <CardFace project={p} />
+            <span className="sr-only"> — open details</span>
           </button>
         ))}
       </div>
@@ -430,8 +430,8 @@ function ProjectDialog({ project, onClose }: { project: Project; onClose: () => 
   );
 }
 
-/** Shared open/close state, so the GitHub section can open the same dialog. */
-export function useProjectDialog() {
+/** Open/close state for the project dialog, portalled to <body>. */
+function useProjectDialog() {
   const [open, setOpen] = useState<Project | null>(null);
   const close = useCallback(() => setOpen(null), []);
   const [mounted, setMounted] = useState(false);
@@ -457,6 +457,30 @@ export default function Work() {
   return (
     <section id="work" className={cn("relative z-10 bg-paper", fly ? "" : "py-24")}>
       {fly ? <FlyThrough list={list} onOpen={openProject} /> : <Grid list={list} onOpen={openProject} />}
+      <div className={cn(container, fly ? "pb-20 pt-6 md:pb-28" : "pt-12")}>
+        <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">Visit the live sites</p>
+        <ul className="flex flex-wrap gap-2">
+          {list
+            .filter((p) => p.live && !p.liveDown)
+            .map((p) => (
+              <li key={p.id} className="max-w-full">
+                <a
+                  href={p.live}
+                  target="_blank"
+                  rel="noopener"
+                  className="group inline-flex max-w-full items-center gap-1.5 rounded-full border border-ink/20 px-4 py-2 text-sm font-medium transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+                >
+                  <span className="truncate">{host(p.live)}</span>
+                  <ArrowUpRight
+                    size={14}
+                    aria-hidden
+                    className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
+              </li>
+            ))}
+        </ul>
+      </div>
       {/* portalled to <body>: inside the section's z-10 stacking context it would sit under the header */}
       {dialog}
     </section>

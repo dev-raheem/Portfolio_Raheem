@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { footerTags, identity } from "@/lib/content";
 import { scrollToId } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
+import { SocialIcons } from "./socials";
 
 const LETTERS = (identity.first + identity.last).split("");
 
@@ -181,6 +182,7 @@ export default function Footer() {
       </p>
       <PhysicsLetters />
       <div className="border-t border-on-deep/10">
+        <SocialIcons tone="deep" withWhatsapp className="justify-center px-4 pt-6" />
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-on-deep/60 sm:flex-row md:px-14">
           <p>© {new Date().getFullYear()} {identity.name} · Built with Next.js, Framer Motion &amp; Matter.js</p>
           <button
